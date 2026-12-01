@@ -21,8 +21,8 @@ data "aws_subnets" "my_subnets" {
 }
 
 # Security group for the EKS cluster
-resource "aws_security_group" "devopshack_cluster_sg" {
-  name   = "devopshack-cluster-sg"
+resource "aws_security_group" "devopsshack_cluster_sg" {
+  name   = "devopsshack-cluster-sg"
   vpc_id = data.aws_vpc.my_vpc.id
 
   egress {
@@ -33,13 +33,13 @@ resource "aws_security_group" "devopshack_cluster_sg" {
   }
 
   tags = {
-    Name = "devopshack-cluster-sg"
+    Name = "devopsshack-cluster-sg"
   }
 }
 
 # Security group for the EKS nodes
-resource "aws_security_group" "devopshack_node_sg" {
-  name   = "devopshack-node-sg"
+resource "aws_security_group" "devopsshack_node_sg" {
+  name   = "devopsshack-node-sg"
   vpc_id = data.aws_vpc.my_vpc.id
 
   ingress {
@@ -57,31 +57,31 @@ resource "aws_security_group" "devopshack_node_sg" {
   }
 
   tags = {
-    Name = "devopshack-node-sg"
+    Name = "devopsshack-node-sg"
   }
 }
 
-resource "aws_eks_cluster" "devopshack" {
-  name     = "devopshack-cluster"
-  role_arn = aws_iam_role.devopshack_cluster_role.arn
+resource "aws_eks_cluster" "devopsshack" {
+  name     = "devopsshack-cluster"
+  role_arn = aws_iam_role.devopsshack_cluster_role.arn
 
   vpc_config {
     subnet_ids         = data.aws_subnets.my_subnets.ids
-    security_group_ids = [aws_security_group.devopshack_cluster_sg.id]
+    security_group_ids = [aws_security_group.devopsshack_cluster_sg.id]
   }
 }
 
 resource "aws_eks_addon" "ebs_csi_driver" {
-  cluster_name = aws_eks_cluster.devopshack.name
+  cluster_name = aws_eks_cluster.devopsshack.name
   addon_name   = "aws-ebs-csi-driver"
 
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
 }
 
-resource "aws_eks_node_group" "devopshack" {
-  cluster_name    = aws_eks_cluster.devopshack.name
-  node_group_name = "devopshack-node-group"
+resource "aws_eks_node_group" "devopsshack" {
+  cluster_name    = aws_eks_cluster.devopsshack.name
+  node_group_name = "devopsshack-node-group"
   node_role_arn   = aws_iam_role.devopsshack_node_group_role.arn
   subnet_ids      = data.aws_subnets.my_subnets.ids
 
@@ -94,13 +94,13 @@ resource "aws_eks_node_group" "devopshack" {
   instance_types = ["t2.medium"]
 
   remote_access {
-    ec2_ssh_key               = "devopShack"
-    source_security_group_ids = [aws_security_group.devopshack_node_sg.id]
+    ec2_ssh_key               = "DevopShack"
+    source_security_group_ids = [aws_security_group.devopsshack_node_sg.id]
   }
 }
 
-resource "aws_iam_role" "devopshack_cluster_role" {
-  name = "devopshack-cluster-role"
+resource "aws_iam_role" "devopsshack_cluster_role" {
+  name = "devopsshack-cluster-role"
 
   assume_role_policy = <<EOF
 {
@@ -118,13 +118,13 @@ resource "aws_iam_role" "devopshack_cluster_role" {
 EOF
 }
 
-resource "aws_iam_role_policy_attachment" "devopshack_cluster_role_policy" {
-  role       = aws_iam_role.devopshack_cluster_role.name
+resource "aws_iam_role_policy_attachment" "devopsshack_cluster_role_policy" {
+  role       = aws_iam_role.devopsshack_cluster_role.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonEKSClusterPolicy"
 }
 
-resource "aws_iam_role" "devopshack_node_group_role" {
-  name = "devopshack-node-group-role"
+resource "aws_iam_role" "devopsshack_node_group_role" {
+  name = "devopsshack-node-group-role"
 
   assume_role_policy = <<EOF
 {
@@ -142,22 +142,4 @@ resource "aws_iam_role" "devopshack_node_group_role" {
 EOF
 }
 
-resource "aws_iam_role_policy_attachment" "devopshack_node_group_role_policy" {
-  role       = aws_iam_role.devopshack_node_group_role.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
-}
-
-resource "aws_iam_role_policy_attachment" "devopshack_node_group_cni_policy" {
-  role       = aws_iam_role.devopshack_node_group_role.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonEKS_CNI_Policy"
-}
-
-resource "aws_iam_role_policy_attachment" "devopshack_node_group_registry_policy" {
-  role       = aws_iam_role.devopshack_node_group_role.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
-}
-
-resource "aws_iam_role_policy_attachment" "devopshack_node_group_ebs_policy" {
-  role       = aws_iam_role.devopshack_node_group_role.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
-}
+resource "aws_iam_role_policy_attachment" "devopsshack_node
