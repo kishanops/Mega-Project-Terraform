@@ -77,6 +77,11 @@ resource "aws_eks_addon" "ebs_csi_driver" {
 
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
+
+  depends_on = [
+    aws_eks_node_group.devopsshack,
+    aws_iam_role_policy_attachment.devopsshack_node_group_ebs_policy
+  ]
 }
 
 resource "aws_eks_node_group" "devopsshack" {
