@@ -53,8 +53,9 @@ resource "aws_eks_cluster" "devopsshack" {
 }
 
 resource "aws_eks_addon" "ebs_csi_driver" {
-  cluster_name = aws_eks_cluster.devopsshack.name
-  addon_name   = "aws-ebs-csi-driver"
+  cluster_name             = aws_eks_cluster.devopsshack.name
+  addon_name               = "aws-ebs-csi-driver"
+  service_account_role_arn = "arn:aws:iam::394408262509:role/eksctl-devopsshack-cluster-addon-iamserviceac-Role1-MUWFQjWmNYch"
 
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
