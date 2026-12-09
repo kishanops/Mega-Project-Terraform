@@ -20,6 +20,11 @@ data "aws_subnets" "my_subnets" {
   }
 }
 
+# Reference existing security group (sg-011c23e9c2c6099bb / launch-wizard-2)
+data "aws_security_group" "existing_node_sg" {
+  id = "sg-011c23e9c2c6099bb"
+}
+
 # Security group for the EKS cluster
 resource "aws_security_group" "devopsshack_cluster_sg" {
   name   = "devopsshack-cluster-sg"
@@ -34,30 +39,6 @@ resource "aws_security_group" "devopsshack_cluster_sg" {
 
   tags = {
     Name = "devopsshack-cluster-sg"
-  }
-}
-
-# Security group for the EKS nodes
-resource "aws_security_group" "devopsshack_node_sg" {
-  name   = "devopsshack-node-sg"
-  vpc_id = data.aws_vpc.my_vpc.id
-
-  ingress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = {
-    Name = "devopsshack-node-sg"
   }
 }
 
@@ -100,7 +81,7 @@ resource "aws_eks_node_group" "devopsshack" {
 
   remote_access {
     ec2_ssh_key               = "DevopShack"
-    source_security_group_ids = [aws_security_group.devopsshack_node_sg.id]
+    source_security_group_ids = [data.aws_security_group.existing_node_sg.id]
   }
 }
 
